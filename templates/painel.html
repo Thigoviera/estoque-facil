@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<div class="topo">
+  <h1>Painel</h1>
+  <a class="botao botao-primario" href="{{ url_for('movimentacao_nova') }}">+ Movimentação</a>
+</div>
+
+<section class="indicadores">
+  <div class="indicador">
+    <span>Produtos ativos</span>
+    <strong>{{ ind.produtos }}</strong>
+  </div>
+  <div class="indicador">
+    <span>Valor em estoque (custo)</span>
+    <strong>{{ ind.valor_custo | moeda }}</strong>
+  </div>
+  <div class="indicador {{ 'indicador-alerta' if ind.abaixo_minimo }}">
+    <span>Abaixo do mínimo</span>
+    <strong>{{ ind.abaixo_minimo }}</strong>
+  </div>
+  <div class="indicador">
+    <span>Entradas / saídas (30 dias)</span>
+    <strong>{{ ind.entradas }} / {{ ind.saidas }}</strong>
+  </div>
+</section>
+
+<div class="grade-2">
+  <section class="cartao">
+    <h2>Produtos que precisam de reposição</h2>
+    {% if alertas %}
+    <table>
+      <thead><tr><th>Produto</th><th class="num">Saldo</th><th class="num">Mínimo</th><th class="num">Comprar</th></tr></thead>
+      <tbody>
+      {% for s in alertas %}
+        <tr>
+          <td><a href="{{ url_for('produto_detalhe', produto_id=s.id) }}">{{ s.nome }}</a></td>
+          <td class="num"><span class="selo {{ 'selo-critico' if s.critico else 'selo-atencao' }}">{{ s.quantidade }}</span></td>
+          <td class="num">{{ s.estoque_minimo }}</td>
+          <td class="num"><strong>{{ s.sugerido }}</strong></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p><a href="{{ url_for('relatorio') }}">Ver relatório completo →</a></p>
+    {% else %}
+    <p class="vazio">Nenhum produto atingiu o ponto de pedido.</p>
+    {% endif %}
+  </section>
+
+  <section class="cartao">
+    <h2>Últimas movimentações</h2>
+    {% if ultimas %}
+    <table>
+      <thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class="num">Qtd.</th></tr></thead>
+      <tbody>
+      {% for m in ultimas %}
+        <tr>
+          <td class="suave">{{ m.data | data_br }}</td>
+          <td>{{ m.produto }}</td>
+          <td><span class="selo selo-{{ m.tipo }}">{{ 'Entrada' if m.tipo == 'entrada' else 'Saída' }}</span></td>
+          <td class="num">{{ m.quantidade }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="vazio">Nenhuma movimentação registrada ainda.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

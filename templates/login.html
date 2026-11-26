@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · EstoqueFácil</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body class="pagina-login">
+  <form class="cartao login" method="post">
+    <h1><span class="logo"></span>EstoqueFácil</h1>
+    <p class="sub">Controle de estoque para pequenos comércios</p>
+
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, texto in mensagens %}
+        <div class="alerta alerta-{{ categoria }}">{{ texto }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" required autofocus autocomplete="username"
+           value="{{ request.form.get('email', '') }}">
+    <label for="senha">Senha</label>
+    <input id="senha" name="senha" type="password" required autocomplete="current-password">
+    <button class="botao botao-primario largo" type="submit">Entrar</button>
+  </form>
+</body>
+</html>

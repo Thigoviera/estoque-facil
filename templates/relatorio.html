@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Relatório de reposição{% endblock %}
+{% block conteudo %}
+<div class="topo">
+  <h1>Relatório de reposição</h1>
+  <a class="botao" href="{{ url_for('relatorio', formato='csv', todos=None if somente else '1') }}">Exportar CSV</a>
+</div>
+<p class="explicacao">Consumo médio = saídas dos últimos 30 dias ÷ 30. Ponto de pedido = consumo médio × 7 dias
+  de prazo de entrega + estoque mínimo. Ao atingir o ponto de pedido, a compra sugerida cobre 30 dias de
+  consumo e recompõe o estoque mínimo.</p>
+
+<nav class="abas">
+  <a href="{{ url_for('relatorio') }}" class="{{ 'ativa' if somente }}">Precisam de compra</a>
+  <a href="{{ url_for('relatorio', todos='1') }}" class="{{ 'ativa' if not somente }}">Todos os produtos</a>
+</nav>
+
+<section class="cartao">
+  {% if itens %}
+  <div class="rolagem">
+  <table>
+    <thead>
+      <tr><th>Produto</th><th>Fornecedor</th><th class="num">Saldo</th><th class="num">Mínimo</th>
+          <th class="num">Ponto de pedido</th><th class="num">Consumo/dia</th><th class="num">Cobertura</th>
+          <th class="num">Comprar</th><th class="num">Custo est.</th></tr>
+    </thead>
+    <tbody>
+    {% for s in itens %}
+      <tr>
+        <td><a href="{{ url_for('produto_detalhe', produto_id=s.id) }}">{{ s.nome }}</a></td>
+        <td>{{ s.fornecedor or '—' }}</td>
+        <td class="num"><span class="selo {{ 'selo-critico' if s.critico else ('selo-atencao' if s.precisa_comprar else 'selo-neutro') }}">{{ s.quantidade }}</span></td>
+        <td class="num">{{ s.estoque_minimo }}</td>
+        <td class="num">{{ s.ponto_pedido }}</td>
+        <td class="num">{{ '%.2f'|format(s.consumo_diario) | replace('.', ',') }}</td>
+        {% set dias = '%.0f'|format(s.dias_cobertura) if s.dias_cobertura is not none else none %}
+        <td class="num">{{ (dias ~ (' dia' if dias in ('0', '1') else ' dias')) if dias is not none else '—' }}</td>
+        <td class="num"><strong>{{ s.sugerido or '—' }}</strong></td>
+        <td class="num">{{ s.custo_estimado | moeda if s.sugerido else '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="8"><strong>Investimento estimado</strong></td><td class="num"><strong>{{ total | moeda }}</strong></td></tr>
+    </tfoot>
+  </table>
+  </div>
+  <p class="dica">Vermelho: abaixo do estoque mínimo. Laranja: atingiu o ponto de pedido.</p>
+  {% else %}
+  <p class="vazio">Nenhum produto precisa de reposição no momento.</p>
+  {% endif %}
+</section>
+{% endblock %}

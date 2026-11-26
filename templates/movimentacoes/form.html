@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Nova movimentação{% endblock %}
+{% block conteudo %}
+{% set tipo_atual = form.get('tipo', 'saida') %}
+{% set produto_atual = (form.get('produto_id') or produto_sel or '')|string %}
+<div class="topo"><h1>Nova movimentação</h1></div>
+
+<form class="cartao formulario estreito" method="post" id="form-movimentacao">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <label>Tipo</label>
+  <div class="opcoes-tipo">
+    <label class="opcao">
+      <input type="radio" name="tipo" value="entrada" {{ 'checked' if tipo_atual == 'entrada' }}>
+      <span><strong>Entrada</strong><small>compra, devolução</small></span>
+    </label>
+    <label class="opcao">
+      <input type="radio" name="tipo" value="saida" {{ 'checked' if tipo_atual == 'saida' }}>
+      <span><strong>Saída</strong><small>venda, perda, uso</small></span>
+    </label>
+  </div>
+
+  <label for="produto_id">Produto *</label>
+  <select id="produto_id" name="produto_id" required>
+    <option value="">Selecione…</option>
+    {% for p in produtos %}
+      {# data-saldo é lido pelo JavaScript para mostrar o saldo e avisar antes do envio #}
+      <option value="{{ p.id }}" data-saldo="{{ p.quantidade }}" data-unidade="{{ p.unidade }}"
+              {{ 'selected' if p.id|string == produto_atual }}>{{ p.nome }} ({{ p.sku }})</option>
+    {% endfor %}
+  </select>
+  <p class="saldo-atual" id="saldo-atual"></p>
+
+  <label for="quantidade">Quantidade *</label>
+  <input id="quantidade" name="quantidade" type="number" min="1" step="1" required value="{{ form.get('quantidade', '') }}">
+  <p class="aviso" id="aviso-saldo" hidden></p>
+
+  <label for="motivo">Motivo</label>
+  <input id="motivo" name="motivo" maxlength="120" placeholder="Ex.: venda balcão, NF 1234" value="{{ form.get('motivo', '') }}">
+
+  <div class="botoes">
+    <a class="botao" href="{{ url_for('movimentacoes') }}">Cancelar</a>
+    <button class="botao botao-primario" type="submit">Registrar</button>
+  </div>
+</form>
+{% endblock %}

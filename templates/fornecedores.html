@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Fornecedores{% endblock %}
+{% block conteudo %}
+<div class="topo"><h1>Fornecedores</h1></div>
+
+<div class="grade-lateral">
+  <form class="cartao formulario" method="post">
+    <h2>Novo fornecedor</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="nome">Nome *</label>
+    <input id="nome" name="nome" required maxlength="120" value="{{ form.get('nome', '') }}">
+    <label for="cnpj">CNPJ</label>
+    <input id="cnpj" name="cnpj" maxlength="18" placeholder="00.000.000/0000-00" value="{{ form.get('cnpj', '') }}">
+    <label for="telefone">Telefone</label>
+    <input id="telefone" name="telefone" maxlength="20" value="{{ form.get('telefone', '') }}">
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" maxlength="120" value="{{ form.get('email', '') }}">
+    <div class="botoes"><button class="botao botao-primario" type="submit">Cadastrar</button></div>
+  </form>
+
+  <section class="cartao">
+    {% if itens %}
+    <div class="rolagem">
+    <table>
+      <thead><tr><th>Nome</th><th>CNPJ</th><th>Contato</th><th class="num">Produtos</th><th></th></tr></thead>
+      <tbody>
+      {% for f in itens %}
+        <tr>
+          <td>{{ f.nome }}</td>
+          <td class="codigo">{{ f.cnpj or '—' }}</td>
+          <td>{{ f.telefone or '' }}{% if f.telefone and f.email %}<br>{% endif %}<span class="suave">{{ f.email or '' }}</span></td>
+          <td class="num">{{ f.total_produtos }}</td>
+          <td class="acoes">
+            {% if g.usuario.perfil == 'admin' %}
+            <form method="post" action="{{ url_for('fornecedores_excluir', item_id=f.id) }}"
+                  data-confirmar="Excluir o fornecedor &quot;{{ f.nome }}&quot;? Os produtos ficarão sem fornecedor.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="link-perigo" type="submit">Excluir</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="vazio">Nenhum fornecedor cadastrado.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

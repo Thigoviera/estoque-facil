@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titulo %}{{ produto.nome }}{% endblock %}
+{% block conteudo %}
+<div class="topo">
+  <div>
+    <h1>{{ produto.nome }}</h1>
+    <p class="suave">{{ produto.sku }} · {{ produto.categoria or 'Sem categoria' }} · {{ produto.fornecedor or 'Sem fornecedor' }}
+      {% if not produto.ativo %}· <strong>inativo</strong>{% endif %}</p>
+  </div>
+  {% if produto.ativo %}
+  <a class="botao botao-primario" href="{{ url_for('movimentacao_nova', produto=produto.id) }}">+ Movimentar</a>
+  {% endif %}
+</div>
+
+<section class="indicadores">
+  <div class="indicador {{ 'indicador-alerta' if produto.quantidade <= produto.estoque_minimo }}">
+    <span>Saldo atual</span><strong>{{ produto.quantidade }} {{ produto.unidade }}</strong></div>
+  <div class="indicador"><span>Estoque mínimo</span><strong>{{ produto.estoque_minimo }}</strong></div>
+  <div class="indicador"><span>Preço de custo / venda</span>
+    <strong>{{ produto.preco_custo | moeda }} / {{ produto.preco_venda | moeda }}</strong></div>
+  <div class="indicador"><span>Valor em estoque</span>
+    <strong>{{ (produto.quantidade * produto.preco_custo) | moeda }}</strong></div>
+</section>
+
+<section class="cartao">
+  <h2>Histórico de movimentações</h2>
+  {% if historico %}
+  <div class="rolagem">
+  <table>
+    <thead><tr><th>Data</th><th>Tipo</th><th class="num">Quantidade</th><th>Motivo</th><th>Responsável</th></tr></thead>
+    <tbody>
+    {% for m in historico %}
+      <tr>
+        <td class="suave">{{ m.data | data_br }}</td>
+        <td><span class="selo selo-{{ m.tipo }}">{{ 'Entrada' if m.tipo == 'entrada' else 'Saída' }}</span></td>
+        <td class="num">{{ '+' if m.tipo == 'entrada' else '−' }}{{ m.quantidade }}</td>
+        <td>{{ m.motivo or '—' }}</td>
+        <td>{{ m.usuario or '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="vazio">Este produto ainda não tem movimentações.</p>
+  {% endif %}
+</section>
+{% endblock %}

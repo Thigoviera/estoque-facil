@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Categorias{% endblock %}
+{% block conteudo %}
+<div class="topo"><h1>Categorias</h1></div>
+
+<div class="grade-lateral">
+  <form class="cartao formulario" method="post">
+    <h2>Nova categoria</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="nome">Nome *</label>
+    <input id="nome" name="nome" required maxlength="60" value="{{ form.get('nome', '') }}">
+    <label for="descricao">Descrição</label>
+    <input id="descricao" name="descricao" maxlength="120" value="{{ form.get('descricao', '') }}">
+    <div class="botoes"><button class="botao botao-primario" type="submit">Cadastrar</button></div>
+  </form>
+
+  <section class="cartao">
+    {% if itens %}
+    <table>
+      <thead><tr><th>Nome</th><th>Descrição</th><th class="num">Produtos</th><th></th></tr></thead>
+      <tbody>
+      {% for c in itens %}
+        <tr>
+          <td><a href="{{ url_for('produtos', categoria=c.id) }}">{{ c.nome }}</a></td>
+          <td>{{ c.descricao or '—' }}</td>
+          <td class="num">{{ c.total_produtos }}</td>
+          <td class="acoes">
+            {% if g.usuario.perfil == 'admin' %}
+            <form method="post" action="{{ url_for('categorias_excluir', item_id=c.id) }}"
+                  data-confirmar="Excluir a categoria &quot;{{ c.nome }}&quot;? Os produtos ficarão sem categoria.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="link-perigo" type="submit">Excluir</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="vazio">Nenhuma categoria cadastrada.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

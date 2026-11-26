@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}EstoqueFácil{% endblock %} · EstoqueFácil</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+{#
+  Layout comum a todas as páginas internas: menu lateral + área de conteúdo.
+  Em telas estreitas o menu vira uma barra horizontal no topo (ver estilo.css).
+#}
+<div class="layout">
+  <aside class="menu">
+    <a class="marca" href="{{ url_for('painel') }}"><span class="logo"></span>EstoqueFácil</a>
+    {% set atual = request.endpoint or '' %}
+    <nav>
+      <a href="{{ url_for('painel') }}" class="{{ 'ativo' if atual == 'painel' }}">Painel</a>
+      <a href="{{ url_for('produtos') }}" class="{{ 'ativo' if atual.startswith('produto') }}">Produtos</a>
+      <a href="{{ url_for('movimentacoes') }}" class="{{ 'ativo' if atual.startswith('movimentac') }}">Movimentações</a>
+      <a href="{{ url_for('relatorio') }}" class="{{ 'ativo' if atual == 'relatorio' }}">Reposição</a>
+      <a href="{{ url_for('categorias') }}" class="{{ 'ativo' if atual.startswith('categorias') }}">Categorias</a>
+      <a href="{{ url_for('fornecedores') }}" class="{{ 'ativo' if atual.startswith('fornecedores') }}">Fornecedores</a>
+      {% if g.usuario and g.usuario.perfil == 'admin' %}
+      <a href="{{ url_for('usuarios') }}" class="{{ 'ativo' if atual == 'usuarios' }}">Usuários</a>
+      {% endif %}
+    </nav>
+    {% if g.usuario %}
+    <div class="usuario">
+      <span>{{ g.usuario.nome }}<small>{{ 'Administrador' if g.usuario.perfil == 'admin' else 'Operador' }}</small></span>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="link-claro" type="submit">Sair</button>
+      </form>
+    </div>
+    {% endif %}
+  </aside>
+
+  <main class="conteudo">
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, texto in mensagens %}
+        <div class="alerta alerta-{{ categoria }}">{{ texto }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

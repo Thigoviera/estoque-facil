@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar produto' if produto else 'Novo produto' }}{% endblock %}
+{% block conteudo %}
+{# Valor do campo: o que o usuário acabou de enviar (se deu erro) ou o que está gravado. #}
+{% macro valor(campo, padrao='') -%}
+  {{ form.get(campo) if form.get(campo) is not none else (produto[campo] if produto else padrao) }}
+{%- endmacro %}
+{% macro selecionado(campo, id) -%}
+  {%- set atual = form.get(campo) or (produto[campo] if produto else '') -%}
+  {{ 'selected' if atual|string == id|string }}
+{%- endmacro %}
+
+<div class="topo"><h1>{{ 'Editar produto' if produto else 'Novo produto' }}</h1></div>
+
+<form class="cartao formulario" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="linha">
+    <div><label for="sku">Código (SKU) *</label>
+      <input id="sku" name="sku" required maxlength="30" value="{{ valor('sku') }}"></div>
+    <div class="dobro"><label for="nome">Nome *</label>
+      <input id="nome" name="nome" required maxlength="120" value="{{ valor('nome') }}"></div>
+  </div>
+  <div class="linha">
+    <div><label for="categoria_id">Categoria</label>
+      <select id="categoria_id" name="categoria_id">
+        <option value="">—</option>
+        {% for c in categorias %}<option value="{{ c.id }}" {{ selecionado('categoria_id', c.id) }}>{{ c.nome }}</option>{% endfor %}
+      </select></div>
+    <div><label for="fornecedor_id">Fornecedor</label>
+      <select id="fornecedor_id" name="fornecedor_id">
+        <option value="">—</option>
+        {% for f in fornecedores %}<option value="{{ f.id }}" {{ selecionado('fornecedor_id', f.id) }}>{{ f.nome }}</option>{% endfor %}
+      </select></div>
+    <div><label for="unidade">Unidade</label>
+      <input id="unidade" name="unidade" maxlength="10" value="{{ valor('unidade', 'un') }}" placeholder="un, kg, pct, cx"></div>
+  </div>
+  <div class="linha">
+    <div><label for="preco_custo">Preço de custo (R$)</label>
+      <input id="preco_custo" name="preco_custo" inputmode="decimal" value="{{ valor('preco_custo', '0') }}"></div>
+    <div><label for="preco_venda">Preço de venda (R$)</label>
+      <input id="preco_venda" name="preco_venda" inputmode="decimal" value="{{ valor('preco_venda', '0') }}"></div>
+    <div><label for="estoque_minimo">Estoque mínimo</label>
+      <input id="estoque_minimo" name="estoque_minimo" type="number" min="0" value="{{ valor('estoque_minimo', '0') }}"></div>
+  </div>
+  {% if not produto %}
+  <div class="linha">
+    <div><label for="quantidade_inicial">Quantidade inicial</label>
+      <input id="quantidade_inicial" name="quantidade_inicial" type="number" min="0" value="{{ form.get('quantidade_inicial', '0') }}">
+      <small class="dica">Gera uma entrada "Estoque inicial" no histórico.</small></div>
+  </div>
+  {% else %}
+  <p class="dica">O saldo ({{ produto.quantidade }} {{ produto.unidade }}) só muda por meio de
+    <a href="{{ url_for('movimentacao_nova', produto=produto.id) }}">movimentações</a>, para que todo ajuste fique registrado.</p>
+  {% endif %}
+  <div class="botoes">
+    <a class="botao" href="{{ url_for('produtos') }}">Cancelar</a>
+    <button class="botao botao-primario" type="submit">Salvar</button>
+  </div>
+</form>
+{% endblock %}
