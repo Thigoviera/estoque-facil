@@ -55,7 +55,7 @@ python -m pytest -v
 ## Estrutura do projeto (padrão MVC)
 
 ```
-estoque-web/
+estoque-facil/
 ├── app.py              # Controladores: rotas, autenticação, CSRF, API
 ├── services.py         # Regras de negócio: movimentação, ponto de pedido, reposição
 ├── db.py               # Conexão com o banco SQLite
@@ -68,7 +68,7 @@ estoque-web/
 
 ## Regras de reposição
 
-- **Consumo médio diário** = saídas dos últimos 30 dias ÷ 30
+- **Consumo médio diário** = saídas dos últimos 30 dias corridos (contando hoje, por dias inteiros) ÷ 30
 - **Ponto de pedido** = consumo médio × prazo de reposição (7 dias) + estoque mínimo
 - **Quantidade sugerida** (quando o saldo atinge o ponto de pedido) = consumo médio × 30 + estoque mínimo − saldo atual
 

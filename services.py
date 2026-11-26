@@ -111,7 +111,12 @@ def calcular_sugestao(quantidade: int, estoque_minimo: int,
 
 
 def relatorio_reposicao(somente_criticos: bool = False) -> list[Sugestao]:
-    """Lista os produtos ativos com consumo médio e sugestão de compra."""
+    """Lista os produtos ativos com consumo médio e sugestão de compra.
+
+    A janela considera os últimos DIAS_ANALISE dias corridos, contando o dia
+    de hoje (dias inteiros), para que o resultado não varie com a hora em
+    que o relatório é aberto.
+    """
     linhas = get_db().execute(
         f"""
         SELECT p.id, p.sku, p.nome, p.quantidade, p.estoque_minimo, p.preco_custo,
@@ -123,7 +128,7 @@ def relatorio_reposicao(somente_criticos: bool = False) -> list[Sugestao]:
           LEFT JOIN fornecedores f ON f.id = p.fornecedor_id
           LEFT JOIN movimentacoes m
                  ON m.produto_id = p.id
-                AND m.data >= datetime('now', 'localtime', '-{DIAS_ANALISE} days')
+                AND date(m.data) > date('now', 'localtime', '-{DIAS_ANALISE} days')
          WHERE p.ativo = 1
          GROUP BY p.id
          ORDER BY p.nome
@@ -164,11 +169,11 @@ def indicadores() -> dict:
         """
     ).fetchone()
     mov_mes = db.execute(
-        """
+        f"""
         SELECT COALESCE(SUM(CASE WHEN tipo='entrada' THEN quantidade END), 0) AS entradas,
                COALESCE(SUM(CASE WHEN tipo='saida'   THEN quantidade END), 0) AS saidas
           FROM movimentacoes
-         WHERE data >= datetime('now', 'localtime', '-30 days')
+         WHERE date(data) > date('now', 'localtime', '-{DIAS_ANALISE} days')
         """
     ).fetchone()
     return {**dict(totais), **dict(mov_mes)}
